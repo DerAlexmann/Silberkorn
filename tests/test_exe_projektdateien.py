@@ -117,6 +117,76 @@ def test_openssl_1_1_faellt_auf(tmp_path):
     assert len(_exe_bauen().dlls_ohne_lizenz(str(tmp_path))) == 2
 
 
+def test_bau_pfad_nur_windows_und_python():
+    """Git for Windows brachte sonst sein OpenSSL (libssl-3-x64.dll) ins Buendel."""
+    behalten = [_ordner("Windows", "System32"), _ordner("Py314"), _ordner("Py314", "DLLs")]
+    entfernen = [_ordner("Program Files", "Git", "ucrt64", "bin"), _ordner("Py3140"),
+                 _ordner("Windows2", "bin"), _ordner("CUDA"), "", "   ", ".",
+                 os.path.join(_ordner("Py314"), os.pardir, "Git", "bin")]
+    pfad = os.pathsep.join([entfernen[0], *behalten, *entfernen[1:]])
+    sauber = _exe_bauen().sauberer_pfad(pfad, [_ordner("Windows"), _ordner("Py314") + os.sep, ""])
+    assert sauber.split(os.pathsep) == behalten
+
+
+def _ordner(*teile):
+    return os.path.join(os.sep, *teile)
+
+
+def test_bau_pfad_mit_anfuehrungszeichen_und_ohne_erlaubte_ordner():
+    exe_bauen = _exe_bauen()
+    system32 = _ordner("Windows", "System32")
+    assert exe_bauen.sauberer_pfad(f' "{system32}" ', [_ordner("Windows")]) == system32
+    assert exe_bauen.sauberer_pfad(system32, []) == ""
+
+
+def test_bau_pfad_ohne_gross_kleinschreibung(monkeypatch):
+    """Unter Windows ist C:\\WINDOWS\\system32 derselbe Ordner wie C:\\Windows."""
+    monkeypatch.setattr(os.path, "normcase", str.lower)
+    eintrag = _ordner("WINDOWS", "system32")
+    assert _exe_bauen().sauberer_pfad(eintrag, [_ordner("Windows")]) == eintrag
+
+
+@pytest.mark.parametrize("systemroot", [
+    _ordner("Win"),
+    # Rueckfall C:\Windows - mit Laufwerksbuchstaben, darum nur unter Windows
+    pytest.param("", marks=pytest.mark.skipif(os.name != "nt", reason="nur Windows"))])
+def test_pfad_saeubern_behaelt_windows_und_python(monkeypatch, capsys, systemroot):
+    exe_bauen = _exe_bauen()
+    windows = systemroot or r"C:\Windows"
+    behalten = [os.path.join(windows, "System32"), os.path.join(_ordner("venv"), "Scripts"),
+                os.path.join(_ordner("Py314"), "DLLs")]
+    git = _ordner("Git", "ucrt64", "bin")
+    monkeypatch.setenv("SystemRoot", systemroot)
+    monkeypatch.setenv("PATH", os.pathsep.join([git, *behalten]))
+    monkeypatch.setattr(sys, "prefix", _ordner("venv"))
+    monkeypatch.setattr(sys, "base_prefix", _ordner("Py314"))
+    exe_bauen.pfad_saeubern()
+    assert os.environ["PATH"].split(os.pathsep) == behalten
+    assert git in capsys.readouterr().out
+
+
+def test_pfad_saeubern_bricht_bei_leerem_pfad_ab(monkeypatch):
+    monkeypatch.setenv("PATH", _ordner("Git", "bin"))
+    with pytest.raises(SystemExit, match="leer"):
+        _exe_bauen().pfad_saeubern()
+
+
+def test_bau_saeubert_pfad_vor_pyinstaller(monkeypatch):
+    exe_bauen = _exe_bauen()
+    schritte = []
+    monkeypatch.setattr(exe_bauen, "umgebung_pruefen", lambda: schritte.append("umgebung"))
+    monkeypatch.setattr(exe_bauen, "pfad_saeubern", lambda: schritte.append("pfad"))
+
+    def pyinstaller():
+        schritte.append("pyinstaller")
+        raise SystemExit("Stopp nach PyInstaller")
+
+    monkeypatch.setattr(exe_bauen, "pyinstaller", pyinstaller)
+    with pytest.raises(SystemExit, match="Stopp"):
+        exe_bauen.main()
+    assert schritte == ["umgebung", "pfad", "pyinstaller"]
+
+
 def test_dll_pruefung_ohne_programmordner_bricht_ab(tmp_path):
     with pytest.raises(SystemExit, match="_internal"):
         _exe_bauen().dlls_ohne_lizenz(str(tmp_path))
