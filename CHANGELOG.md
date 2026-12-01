@@ -5,6 +5,17 @@ die Versionsnummern der [semantischen Versionierung](https://semver.org/lang/de/
 
 ## [Unveröffentlicht]
 
+## [1.0.0] – 2026-12-01
+
+Erste stabile Version. Sie tut dasselbe wie 0.14.0: Seit deren Veröffentlichung wurden weder
+Fehler gemeldet noch Funktionen geändert.
+
+### Geändert
+
+- Die EXE wird mit `pyinstaller-hooks-contrib` 2026.10 gebaut.
+- Der Bau sucht Bibliotheken nur noch in den Ordnern von Windows und Python. Zuvor konnte
+  ein Programm im PATH, etwa Git for Windows, sein eigenes OpenSSL ins Bündel bringen.
+
 ## [0.14.0] – 2026-11-01
 
 ### Neu
@@ -703,7 +714,8 @@ die Versionsnummern der [semantischen Versionierung](https://semver.org/lang/de/
   Rechengenauigkeit (FP16, FP8 ab Ada, FP4 ab Blackwell).
 - Programmsymbol, Marken- und Lizenzhinweise (NOTICE).
 
-[Unveröffentlicht]: https://github.com/DerAlexmann/Silberkorn/compare/v0.14.0...HEAD
+[Unveröffentlicht]: https://github.com/DerAlexmann/Silberkorn/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/DerAlexmann/Silberkorn/releases/tag/v1.0.0
 [0.14.0]: https://github.com/DerAlexmann/Silberkorn/releases/tag/v0.14.0
 [0.13.1]: https://github.com/DerAlexmann/Silberkorn/releases/tag/v0.13.1
 [0.13.0]: https://github.com/DerAlexmann/Silberkorn/releases/tag/v0.13.0
