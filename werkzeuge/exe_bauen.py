@@ -82,6 +82,35 @@ def umgebung_pruefen():
         sys.exit(f"Diese Pakete gehoeren nicht in die Bauumgebung: {', '.join(fremd)}")
 
 
+def sauberer_pfad(pfad: str, erlaubt: list[str]) -> str:
+    """Nur Eintraege unterhalb der erlaubten Ordner behalten.
+
+    PyInstaller und Qts OpenSSL-Suche nehmen DLLs aus jedem Ordner im PATH - so geriet das
+    OpenSSL von Git for Windows ins Buendel. Gebaut wird darum nur mit Windows und Python.
+    """
+    erlaubt = [os.path.normcase(os.path.normpath(e)) for e in erlaubt if e]
+
+    def unterhalb(eintrag: str) -> bool:
+        eintrag = os.path.normcase(os.path.normpath(eintrag))
+        return any(eintrag == e or eintrag.startswith(e.rstrip(os.sep) + os.sep) for e in erlaubt)
+
+    eintraege = (e.strip().strip('"') for e in pfad.split(os.pathsep))
+    return os.pathsep.join(e for e in eintraege if e and unterhalb(e))
+
+
+def pfad_saeubern():
+    windows = os.environ.get("SystemRoot") or r"C:\Windows"
+    alt = os.environ.get("PATH", "")
+    neu = sauberer_pfad(alt, [windows, sys.prefix, sys.base_prefix])
+    if not neu:
+        sys.exit("PATH ist nach dem Saeubern leer - Windows- und Python-Ordner fehlen darin.")
+    os.environ["PATH"] = neu
+    entfernt = [e for e in alt.split(os.pathsep) if e.strip() and e.strip().strip('"')
+                not in neu.split(os.pathsep)]
+    if entfernt:
+        print("Fuer den Bau aus dem PATH genommen:\n  " + "\n  ".join(entfernt))
+
+
 def pyinstaller():
     import PyInstaller.__main__
     PyInstaller.__main__.run([os.path.join(WURZEL, "silberkorn.spec"), "--noconfirm", "--clean",
@@ -431,6 +460,7 @@ def groesse(pfad: str) -> int:
 
 def main():
     umgebung_pruefen()
+    pfad_saeubern()
     pyinstaller()
     funde = verbotene_dateien()
     if funde:
