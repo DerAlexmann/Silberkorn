@@ -5,6 +5,13 @@ die Versionsnummern der [semantischen Versionierung](https://semver.org/lang/de/
 
 ## [Unveröffentlicht]
 
+### Dokumentation
+
+- Die README zeigt unter dem Hauptfenster einen 30-Sekunden-Film über Silberkorn; die Datei
+  liegt als `docs/video/silberkorn-film.mp4` im Repository.
+- Der Hinweis „Version 0.x“ ist aus beiden READMEs entfernt; er galt seit Version 1.0.0
+  nicht mehr.
+
 ## [1.0.0] – 2026-12-01
 
 Erste stabile Version. Sie tut dasselbe wie 0.14.0: Seit deren Veröffentlichung wurden weder

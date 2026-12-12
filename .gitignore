@@ -25,6 +25,9 @@ nvidia/
 # Lokale Notizen, nicht für das Repository
 _VEROEFFENTLICHEN.md
 
+# Große Medien-Originale (die Web-Fassungen liegen unter docs/)
+medien/
+
 # Windows
 Thumbs.db
 desktop.ini
