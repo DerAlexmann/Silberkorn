@@ -12,10 +12,11 @@ Supports hardware acceleration via NVIDIA CUDA / RTX series GPUs.
 
 *[Deutsche Fassung: README.md](README.md)*
 
-> **Version 0.x.** Basic adjustments, RAW development and the AI features are usable;
-> the user interface and settings files may still change before version 1.0.
-
 ![Silberkorn with an edited image: the canvas on the left, the cards with the sliders on the right](docs/bilder/en/hauptfenster.png)
+
+Silberkorn in 30 seconds (AI-generated short film, music without speech; the closing title is in German):
+
+https://github.com/user-attachments/assets/fe2b9480-115e-404c-8dd9-11bd4e0b4b17
 
 ---
 

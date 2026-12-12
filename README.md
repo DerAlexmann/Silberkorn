@@ -11,10 +11,11 @@ Unterstützt Hardwarebeschleunigung über NVIDIA CUDA und Grafikkarten der RTX-S
 
 *[English version: README.en.md](README.en.md)*
 
-> **Version 0.x.** Grundregler, RAW-Entwicklung und die KI-Funktionen sind nutzbar;
-> Bedienung und Einstellungsdateien können sich bis Version 1.0 noch ändern.
-
 ![Silberkorn mit einem bearbeiteten Bild: links die Leinwand, rechts die Karten mit den Reglern](docs/bilder/de/hauptfenster.png)
+
+Silberkorn in 30 Sekunden (mit KI erzeugter Kurzfilm, Musik ohne Sprache):
+
+https://github.com/user-attachments/assets/fe2b9480-115e-404c-8dd9-11bd4e0b4b17
 
 ---
 
