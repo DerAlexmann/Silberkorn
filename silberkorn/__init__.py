@@ -10,4 +10,4 @@ Projekt ist unabhaengig und steht in keiner Verbindung zu NVIDIA.
 """
 
 PROGRAMM = "Silberkorn"
-VERSION = "1.0.0"
+VERSION = "1.0.1"

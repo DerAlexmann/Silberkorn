@@ -76,6 +76,8 @@ Pillow
   Fredrik Lundh
   Licence: MIT-CMU (HPND)
   https://python-pillow.github.io/
+  Pillow bundles Raqm, Copyright Information Technology Authority (ITA) and
+  Khaled Hosny, Licence: MIT, https://github.com/HOST-Oman/libraqm
 
 tifffile
   Copyright Christoph Gohlke

@@ -3185,3 +3185,33 @@ def test_vergleich_bewerten_dann_bearbeiten(fenster, vergleich_ablauf, tmp_path)
     assert _stand(seite, pfad) == bewertung.Stand(5, "eigen")
     assert fenster.bearbeiten.sitzung.angaben.bewertung == 5
     assert fenster.reiter.currentWidget() is fenster.bearbeiten
+
+
+def test_objektivname_aus_dem_bild_laedt_nichts_nach(fenster, monkeypatch, tmp_path):
+    """Der Objektivname stammt aus fremden EXIF-Daten. Als Rich Text zeigte das Feld ein
+    <img> darin an - mit einem UNC-Pfad meldete sich Windows bei einem fremden Server an."""
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QImage
+
+    from silberkorn import objektivprofile
+    seite = fenster.bearbeiten
+    bild = tmp_path / "fremd.png"
+    flaeche = QImage(300, 400, QImage.Format.Format_RGB32)
+    flaeche.fill(0)
+    assert flaeche.save(str(bild))
+    name = f'<img src="{bild.as_posix()}">'
+    aufnahme = objektivprofile.Aufnahme("Firma", "Kamera", name, "", 0.0, 0.0)
+    monkeypatch.setattr(objektivprofile, "stand", lambda: {"zeitstempel": 0, "geladen": 0})
+    monkeypatch.setattr(seite, "sitzung", SimpleNamespace(
+        objektiv=objektivprofile.Suche(True, aufnahme, None),
+        werte=SimpleNamespace(objektivprofil=())))
+    seite._objektiv_anzeigen()
+    try:
+        assert name in seite.profil_hinweis.text()
+        assert seite.profil_hinweis.textFormat() == Qt.TextFormat.PlainText
+        assert seite.profil_hinweis.heightForWidth(2000) < 100          # Text, kein Bild
+    finally:
+        monkeypatch.undo()
+        seite._objektiv_anzeigen()

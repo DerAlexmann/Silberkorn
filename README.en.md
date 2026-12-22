@@ -55,7 +55,7 @@ There is deliberately no fallback mode on the CPU.
 | Graphics card | NVIDIA GeForce RTX 2000 series or newer, including professional RTX cards (RTX A series, RTX Ada) |
 | Video memory | 4 GB for AI features; below that classic filters only |
 | Graphics driver | NVIDIA 570.65 or newer |
-| Python (only when run as a script) | 3.10 or newer |
+| Python (only when run as a script) | 3.11 or newer |
 
 **Not supported** are GTX cards – including the GTX 16 series, which belongs to the same
 generation as the RTX 2000 but has no Tensor Cores – and graphics cards from other

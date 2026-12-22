@@ -10,7 +10,8 @@ Gelesen wird, was am wenigsten kostet:
      dauert als TEUER_MS, gehoert in den Vorschau-Cache (vorschau_cache.py).
 
 Jede Datei im Ordner kann von irgendwoher stammen: Groessen werden vor dem
-Dekodieren geprueft (MAX_PIXEL), Fehler bleiben bei der einen Datei.
+Dekodieren geprueft (MAX_PIXEL), gelesen werden nur die Formate, die Silberkorn
+anbietet (bilddatei.FORMATE), Fehler bleiben bei der einen Datei.
 
 Dieses Modul kennt weder Qt noch die Grafikkarte.
 
@@ -120,7 +121,7 @@ def _raw(pfad: str) -> Image.Image:
 
 def _pillow(quelle, drehen: bool = True, formate=None) -> Image.Image:
     try:
-        with Image.open(quelle, formats=formate) as bild:
+        with Image.open(quelle, formats=formate or bilddatei.FORMATE) as bild:
             breite, hoehe = bild.size
             if breite * hoehe > MAX_PIXEL:
                 raise VorschauFehler("Bild zu groß für eine Vorschau")

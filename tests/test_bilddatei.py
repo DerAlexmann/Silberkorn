@@ -7,7 +7,7 @@ import pytest
 from PIL import Image, ImageCms, ImageOps
 
 from silberkorn import bilddatei as b
-from silberkorn import icc
+from silberkorn import icc, vorschaubilder
 
 
 def muster(breite=40, hoehe=24, bits=8):
@@ -304,3 +304,87 @@ def test_infrarot_folgt_der_ausrichtung(tmp_path):
     geladen = b.laden(pfad)
     assert geladen.infrarot.shape == geladen.pixel.shape[:2] == (40, 24)
     assert geladen.infrarot[0, -1] == 255             # um 90 Grad im Uhrzeigersinn
+
+
+# ----------------------------------------------------------------------
+# Nur die angebotenen Formate - Pillow erkennt sonst alles am Inhalt
+# ----------------------------------------------------------------------
+
+@pytest.mark.parametrize("fremd", ["JPEG2000", "GIF", "PPM", "TGA"])
+@pytest.mark.parametrize("endung", [".jpg", ".webp"])
+def test_fremdes_format_mit_passender_endung_wird_abgelehnt(tmp_path, fremd, endung):
+    pfad = tmp_path / f"foto{endung}"
+    Image.fromarray(muster()).save(pfad, fremd)
+    with pytest.raises(b.BildFehler):
+        b.laden(str(pfad))
+
+
+@pytest.mark.parametrize(("name", "modus"), [("bild.bmp", "RGB"), ("druck.tif", "CMYK"),
+                                             ("palette.tif", "P")])
+def test_ueber_pillow_gelesene_formate_bleiben_lesbar(tmp_path, name, modus):
+    """BMP sowie TIFF in Farbmodellen, die tifffile an Pillow abgibt."""
+    pfad = str(tmp_path / name)
+    Image.fromarray(muster()).convert(modus).save(pfad)
+    assert b.laden(pfad).pixel.shape == (24, 40, 3)
+    assert vorschaubilder.erzeugen(pfad).bild.size == (40, 24)
+
+
+def test_mpo_bleibt_lesbar(tmp_path):
+    pfad = tmp_path / "kamera.jpg"
+    bild = Image.fromarray(muster())
+    bild.save(pfad, "MPO", save_all=True, append_images=[bild])
+    with Image.open(pfad) as kopf:
+        assert kopf.format == "MPO"
+    assert b.laden(str(pfad)).pixel.shape == (24, 40, 3)
+
+
+@pytest.mark.skipif(not b.HEIF, reason="pillow-heif ist nicht installiert")
+def test_heif_bleibt_als_skript_lesbar(tmp_path):
+    pfad = tmp_path / "handy.heic"
+    Image.fromarray(muster()).save(pfad, "HEIF")
+    assert b.laden(str(pfad)).pixel.shape == (24, 40, 3)
+
+
+def test_metadaten_nur_aus_angebotenen_formaten(tmp_path, monkeypatch):
+    exif = Image.Exif()
+    exif[b.EXIF_MODELL] = "Kamera X"
+    pfad = tmp_path / "bild.nef"
+    Image.fromarray(muster()).save(pfad, "TIFF", exif=exif)         # wie NEF, CR2, ARW, DNG
+    assert b._metadaten(str(pfad))[1].get(b.EXIF_MODELL) == "Kamera X"
+    monkeypatch.setattr(b, "FORMATE", ["PNG"])
+    assert b._metadaten(str(pfad))[1].get(b.EXIF_MODELL) is None
+
+
+@pytest.mark.parametrize(("art", "modell"), [("JPEG", "Kamera X"), ("PNG", None)])
+def test_raw_vorschaubild_nur_als_jpeg(tmp_path, art, modell):
+    """LibRaw nennt die eingebettete Vorschau JPEG - was wirklich darin steckt, prueft Pillow."""
+    import io
+    from types import SimpleNamespace
+
+    import rawpy
+    exif = Image.Exif()
+    exif[b.EXIF_MODELL] = "Kamera X"
+    puffer = io.BytesIO()
+    Image.fromarray(muster()).save(puffer, art, exif=exif)
+    vorschau = SimpleNamespace(format=rawpy.ThumbFormat.JPEG, data=puffer.getvalue())
+    pfad = tmp_path / "bild.raf"
+    pfad.write_bytes(b"FUJIFILM")
+    roh = SimpleNamespace(extract_thumb=lambda: vorschau)
+    assert b._raw_exif(str(pfad), roh).get(b.EXIF_MODELL) == modell
+
+
+def test_kein_image_open_ohne_formatliste():
+    """Eine neue Stelle ohne formats= wuerde alle Decoder von Pillow wieder oeffnen."""
+    import ast
+    from pathlib import Path
+    aufrufe, ohne = 0, []
+    for datei in sorted(Path(b.__file__).parent.glob("*.py")):
+        for knoten in ast.walk(ast.parse(datei.read_text(encoding="utf-8"))):
+            if (isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Attribute)
+                    and knoten.func.attr == "open"
+                    and ast.unparse(knoten.func.value) in ("Image", "PIL.Image")):
+                aufrufe += 1
+                if not any(k.arg == "formats" and ast.unparse(k.value) != "None"
+                           for k in knoten.keywords):
+                    ohne.append(f"{datei.name}:{knoten.lineno}")
+    assert aufrufe >= 6 and ohne == []

@@ -56,8 +56,13 @@ RAW = [".3fr", ".arw", ".cr2", ".cr3", ".dng", ".erf", ".iiq", ".kdc", ".mef", "
        ".mrw", ".nef", ".nrw", ".orf", ".pef", ".raf", ".rw2", ".rwl", ".sr2", ".srf",
        ".srw", ".x3f"]
 BILDER = [".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".avif", ".bmp"]
+# Pillow erkennt Bilder am Inhalt, nicht an der Endung: Ohne diese Liste dekodierte es ein
+# "foto.jpg" auch als JPEG 2000, EMF oder GIF - und jede Luecke dort traefe Silberkorn.
+# "JPEG" schliesst MPO ein (Kamera-JPEGs mit mehreren Bildern), "TIFF" viele RAWs.
+FORMATE = ["JPEG", "PNG", "TIFF", "WEBP", "AVIF", "BMP"]
 if HEIF:
     BILDER += [".heic", ".heif"]
+    FORMATE += ["HEIF"]
 LESBAR = BILDER + RAW
 
 # Endung -> (Format, kann Alphakanal, kann 16 Bit)
@@ -199,7 +204,7 @@ def _bittiefe_angleichen(pixel: np.ndarray) -> np.ndarray:
 def _metadaten(pfad: str) -> tuple[bytes | None, Image.Exif, bytes, dict]:
     """Farbprofil, EXIF, XMP und IPTC ueber Pillow lesen, ohne die Pixel zu dekodieren."""
     try:
-        with Image.open(pfad) as kopf:
+        with Image.open(pfad, formats=FORMATE) as kopf:
             return (kopf.info.get("icc_profile"), metadaten.einlesen(kopf.getexif()),
                     metadaten.xmp_aus_bild(kopf),
                     metadaten.iim_lesen(kopf))
@@ -255,7 +260,7 @@ def _raw_exif(pfad: str, roh) -> Image.Exif:
         try:
             vorschau = roh.extract_thumb()
             if vorschau.format == rawpy.ThumbFormat.JPEG:
-                with Image.open(io.BytesIO(vorschau.data)) as bild:
+                with Image.open(io.BytesIO(vorschau.data), formats=["JPEG"]) as bild:
                     exif = metadaten.einlesen(bild.getexif())
         except (rawpy.LibRawError, OSError, ValueError, SyntaxError, AttributeError):
             pass                              # ohne Vorschaubild: ohne EXIF weiter
@@ -392,7 +397,7 @@ def _png16_laden(pfad: str) -> Bilddaten:
 
 def _pillow_laden(pfad: str) -> Bilddaten:
     try:
-        with Image.open(pfad) as roh:
+        with Image.open(pfad, formats=FORMATE) as roh:
             roh.load()
             exif = metadaten.einlesen(roh.getexif())
             xmp, iptc = metadaten.xmp_aus_bild(roh), metadaten.iim_lesen(roh)

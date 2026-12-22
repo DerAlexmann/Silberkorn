@@ -195,7 +195,7 @@ def test_dll_pruefung_ohne_programmordner_bricht_ab(tmp_path):
 def test_interpreter_bibliotheken_mit_lizenzpfad():
     zeilen = _exe_bauen().interpreter_bibliotheken().splitlines()
     assert [z.split()[0] for z in zeilen] == ["OpenSSL", "SQLite", "libffi"]
-    # Auch "1.1.1t": Python 3.10 fuer Windows bringt noch OpenSSL 1.1 mit
+    # Auch "1.1.1t": aeltere Python-Fassungen fuer Windows bringen noch OpenSSL 1.1 mit
     assert re.search(r"OpenSSL\s+\d\S*\s+Apache-2\.0 \(lizenzen/OpenSSL/LICENSE\.txt\)$", zeilen[0])
     assert re.search(r"SQLite\s+\d\S*\s+Public Domain \(lizenzen/SQLite/LICENSE\.txt\)$", zeilen[1])
     assert zeilen[2].endswith("MIT (lizenzen/Python/LICENSE.txt)")
@@ -278,3 +278,27 @@ def test_dependabot_laesst_untergrenzen_und_cuda_festlegung():
                           ("nvidia-cudnn-cu12", ">=9.11"), ("tensorrt-cu12-libs", ">=10.15")):
         assert re.search(rf'- dependency-name: "{paket}"\n\s+versions: \["{grenze}"\]', pip), paket
     assert 'interval: "monthly"' in actions
+
+
+def test_raqm_lizenz_wird_beigelegt_und_steht_in_der_notice():
+    bau = _exe_bauen()
+    ziele = {os.path.relpath(ziel, "pillow").replace(os.sep, "/"): quelle
+             for quelle, ziel in bau.pillow_zusatz("pillow", "codecs")}
+    assert set(ziele) == {"avif/LICENSE-aom", "avif/LICENSE-libyuv", "raqm/LICENSE.txt"}
+    with open(ziele["raqm/LICENSE.txt"], encoding="utf-8") as datei:
+        text = datei.read()
+    assert "Khaled Hosny" in text and "Permission is hereby granted" in text
+    assert "Pillow bundles Raqm" in _lesen("NOTICE")
+
+
+def test_pillow_und_python_untergrenzen_passen_zusammen():
+    projekt = _lesen("pyproject.toml")
+    pillow = re.search(r'"Pillow>=(\d+)"', projekt).group(1)
+    assert int(pillow) >= 13                              # davor Luecken beim Oeffnen von Bildern
+    assert re.search(rf"^Pillow>={pillow}\b", _lesen("requirements.txt"), re.M)
+    assert int(re.search(r"^Pillow==(\d+)", _lesen("requirements-build.txt"), re.M).group(1)) \
+        >= int(pillow)
+    python = re.search(r'^requires-python = ">=(3\.\d+)"', projekt, re.M).group(1)
+    assert f'python: ["{python}",' in _lesen(".github", "workflows", "ci.yml")
+    assert f"| {python} oder neuer |" in _lesen("README.md")
+    assert f"| {python} or newer |" in _lesen("README.en.md")

@@ -46,6 +46,14 @@ def test_png_16_bit(tmp_path):
     assert np.asarray(vb.erzeugen(str(pfad)).bild)[0, 0].tolist() == [156, 156, 156]
 
 
+@pytest.mark.parametrize("fremd", ["JPEG2000", "GIF"])
+def test_fremdes_format_mit_passender_endung(tmp_path, fremd):
+    pfad = tmp_path / "foto.jpg"
+    Image.new("RGB", (64, 48)).save(pfad, fremd)
+    with pytest.raises(vb.VorschauFehler):
+        vb.erzeugen(str(pfad))
+
+
 def test_kaputte_datei(tmp_path):
     pfad = tmp_path / "kaputt.jpg"
     pfad.write_bytes(b"\xff\xd8 kein jpeg")
