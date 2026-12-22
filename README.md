@@ -56,7 +56,7 @@ Einen Notbetrieb auf dem Prozessor gibt es bewusst nicht.
 | Grafikkarte | NVIDIA GeForce RTX 2000-Serie oder neuer, auch RTX-Profikarten (RTX A-Serie, RTX Ada) |
 | Grafikspeicher | 4 GB für KI-Funktionen; darunter nur klassische Filter |
 | Grafiktreiber | NVIDIA 570.65 oder neuer |
-| Python (nur für den Start als Skript) | 3.10 oder neuer |
+| Python (nur für den Start als Skript) | 3.11 oder neuer |
 
 **Nicht unterstützt** werden GTX-Karten – auch die GTX-16-Serie, die zwar zur selben
 Generation wie die RTX 2000 gehört, aber keine Tensor Cores hat – sowie Grafikkarten

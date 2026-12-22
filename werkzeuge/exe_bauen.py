@@ -46,6 +46,8 @@ IMAGECODECS_LIZENZEN = ["LICENSE-zlib", "LICENSE-libdeflate", "LICENSE-libpng",
 # Pillows AVIF-Modul bringt libaom (Encoder) und libyuv mit, deren Lizenzen in
 # Pillows Sammeltext fehlen - imagecodecs hat dieselben Texte dabei
 PILLOW_AVIF_LIZENZEN = ["LICENSE-aom", "LICENSE-libyuv"]
+# Raqm (Textsatz) steckt in Pillows _imagingft.pyd, fehlt aber ebenfalls im Sammeltext
+RAQM_LIZENZ = "MIT-raqm.txt"
 # Pakete ohne Lizenzdatei im dist-info-Ordner: wo die Lizenz sonst steht -
 # im Kopf eines Moduls, als Datei im Paket oder (flatbuffers nennt nur
 # "Apache-2.0") als Standardtext aus LICENSES/
@@ -254,6 +256,13 @@ def ersatz_lizenz(dist: md.Distribution, ziel: str) -> int:
     return 1
 
 
+def pillow_zusatz(ziel: str, codecs: str) -> list[tuple[str, str]]:
+    """Quelle und Ziel der Lizenzen, die in Pillows Sammeltext fehlen."""
+    paare = [(os.path.join(codecs, n), os.path.join(ziel, "avif", n)) for n in PILLOW_AVIF_LIZENZEN]
+    return paare + [(os.path.join(WURZEL, "LICENSES", RAQM_LIZENZ),
+                     os.path.join(ziel, "raqm", "LICENSE.txt"))]
+
+
 def lizenzen_beilegen() -> list[tuple[str, str, str]]:
     """Lizenztexte aller eingepackten Pakete nach lizenzen/<Paket>/ kopieren."""
     with open(os.path.join(BUILD, "silberkorn", "module.json"), encoding="utf-8") as datei:
@@ -288,9 +297,8 @@ def lizenzen_beilegen() -> list[tuple[str, str, str]]:
                os.path.join(ziel, "onnxruntime-gpu", "ThirdPartyNotices.txt"))]
     zusatz += [(os.path.join(os.path.dirname(imagecodecs.__file__), "licenses", n),
                 os.path.join(ziel, "imagecodecs", "codecs", n)) for n in IMAGECODECS_LIZENZEN]
-    zusatz += [(os.path.join(os.path.dirname(imagecodecs.__file__), "licenses", n),
-                os.path.join(ziel, md.distribution("Pillow").metadata["Name"], "avif", n))
-               for n in PILLOW_AVIF_LIZENZEN]
+    zusatz += pillow_zusatz(os.path.join(ziel, md.distribution("Pillow").metadata["Name"]),
+                            os.path.join(os.path.dirname(imagecodecs.__file__), "licenses"))
     zusatz += [(os.path.join(sys.base_prefix, "LICENSE.txt"),
                 os.path.join(ziel, "Python", "LICENSE.txt"))]
     zusatz += [(os.path.join(WURZEL, "LICENSES", text), os.path.join(ziel, name, "LICENSE.txt"))

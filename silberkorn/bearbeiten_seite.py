@@ -876,6 +876,9 @@ class BearbeitenSeite(QWidget):
         self.profil_box.toggled.connect(self._profil_umgeschaltet)
         innen.addWidget(self.profil_box)
         self.profil_hinweis = QLabel(objectName="nebentext")
+        # Zeigt den Objektivnamen aus dem Bild: Als Rich Text luede Qt ein <img> darin,
+        # auch von einem fremden Server (UNC, NTLM)
+        self.profil_hinweis.setTextFormat(Qt.TextFormat.PlainText)
         self.profil_hinweis.setWordWrap(True)
         innen.addWidget(self.profil_hinweis)
         leiste = QHBoxLayout()

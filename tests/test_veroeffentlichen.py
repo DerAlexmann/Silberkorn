@@ -131,6 +131,12 @@ def test_logo_und_alphakanal(tmp_path):
     assert v.logo_laden(str(tmp_path / "fehlt.png")) is None
 
 
+def test_logo_in_fremdem_format_wird_abgelehnt(tmp_path):
+    pfad = tmp_path / "logo.png"
+    Image.new("RGB", (20, 20)).save(pfad, "GIF")
+    assert v.logo_laden(str(pfad)) is None
+
+
 # --------------------------------------------------------------------------
 # Metadaten und Speichern
 # --------------------------------------------------------------------------

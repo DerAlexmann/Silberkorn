@@ -5,6 +5,32 @@ die Versionsnummern der [semantischen Versionierung](https://semver.org/lang/de/
 
 ## [Unveröffentlicht]
 
+## [1.0.1] – 2026-12-22
+
+### Sicherheit
+
+- **Pillow 13.0.0** statt 12.3.0. Die alte Fassung hat mehrere als „hoch“ eingestufte Lücken,
+  die eine präparierte Bilddatei ausnutzen kann, zum Teil schon beim Anzeigen ihres Ordners:
+  in JPEG 2000 (GHSA-78g4-xqwv-q3g8), in TIFF (CVE-2026-112404) und beim verkleinerten
+  Dekodieren von JPEG für die Vorschaubilder (CVE-2026-112403). Bitte aktualisieren.
+- **Nur noch die angebotenen Formate**: Silberkorn dekodiert JPEG (auch MPO), PNG, TIFF, WebP,
+  AVIF und BMP, als Skript mit `pillow-heif` auch HEIC/HEIF. Bisher öffnete es auch andere
+  Formate, wenn die Datei eine passende Endung trug, etwa ein GIF oder JPEG 2000 namens
+  `foto.jpg`. Solche Dateien lehnt es jetzt ab.
+- **Objektivname als reiner Text**: War die Objektivdatenbank geladen, konnte ein präparierter
+  Objektivname in den Kameradaten eines Fotos beim Öffnen ein Bild nachladen, auch von einem
+  fremden Server im Netz. Windows schickt dabei unter Umständen Anmeldedaten (NTLM) mit.
+
+### Geändert
+
+- Der Start als Skript braucht Python 3.11 und Pillow 13. Python 3.10 wird nicht mehr gepflegt,
+  und Pillow 13 gibt es dafür nicht. Die EXE bringt beides mit und ist nicht betroffen.
+
+### Behoben
+
+- **Lizenzen im ZIP**: `NOTICE` und `lizenzen/` nennen jetzt auch Raqm (MIT), das in Pillow
+  steckt.
+
 ### Dokumentation
 
 - Die README zeigt unter dem Hauptfenster einen 30-Sekunden-Film über Silberkorn; die Datei
@@ -721,7 +747,8 @@ Fehler gemeldet noch Funktionen geändert.
   Rechengenauigkeit (FP16, FP8 ab Ada, FP4 ab Blackwell).
 - Programmsymbol, Marken- und Lizenzhinweise (NOTICE).
 
-[Unveröffentlicht]: https://github.com/DerAlexmann/Silberkorn/compare/v1.0.0...HEAD
+[Unveröffentlicht]: https://github.com/DerAlexmann/Silberkorn/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/DerAlexmann/Silberkorn/releases/tag/v1.0.1
 [1.0.0]: https://github.com/DerAlexmann/Silberkorn/releases/tag/v1.0.0
 [0.14.0]: https://github.com/DerAlexmann/Silberkorn/releases/tag/v0.14.0
 [0.13.1]: https://github.com/DerAlexmann/Silberkorn/releases/tag/v0.13.1

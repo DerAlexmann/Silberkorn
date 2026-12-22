@@ -188,7 +188,7 @@ def logo_laden(pfad: str) -> Image.Image | None:
     if not pfad or not os.path.isfile(pfad):
         return None
     try:
-        with Image.open(pfad) as roh:
+        with Image.open(pfad, formats=bilddatei.FORMATE) as roh:
             return roh.convert("RGBA")
     except (OSError, ValueError, Image.DecompressionBombError):
         return None
